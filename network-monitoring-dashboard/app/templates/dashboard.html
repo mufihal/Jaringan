@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "base.html" import icon %}
+{% block content %}
+<header class="head">
+  <div><h1 id="headline">Memuat status jaringan…</h1><p class="num" id="freshness"></p></div>
+  <div class="actions">
+    <a class="btn btn-line" href="{{ url_for('api.export_csv', range='7d') }}">{{ icon("download") }}Laporan 7 hari</a>
+    <button class="btn btn-primary" data-add type="button">{{ icon("plus") }}Tambah host</button>
+  </div>
+</header>
+
+<section class="panel incidents" id="incidents" aria-label="Host yang offline" hidden></section>
+
+<div class="layout">
+  <section class="box" aria-labelledby="hosts-title">
+    <header>
+      <h2 id="hosts-title" class="visually-hidden">Host yang dipantau</h2>
+      <div class="segmented" role="group" aria-label="Saring menurut status" id="status-filter"></div>
+      <div class="search">{{ icon("search") }}<input class="form-control form-control-sm" type="search" id="search" placeholder="Cari nama atau alamat" aria-label="Cari nama atau alamat"></div>
+    </header>
+    <div id="hosts"></div>
+    <div class="key">
+      <span>Pita riwayat:</span><span><i class="online"></i>semua dijawab</span><span><i class="partial"></i>sebagian hilang</span><span><i class="offline"></i>offline</span><span><i class="unknown"></i>tidak diketahui</span>
+    </div>
+  </section>
+  <div class="rail">
+    <section class="box">
+      <header><h2>Latency 24 jam</h2><span class="muted small">rata-rata semua host, ms</span></header>
+      <div class="in"><div class="chart-box trend"><canvas id="trend" role="img" aria-label="Tren latency rata-rata 24 jam"></canvas></div>
+        <dl class="day num" id="day"></dl></div>
+    </section>
+    <section class="box" id="events" aria-labelledby="alerts-title">
+      <header><h2 id="alerts-title">Peristiwa</h2><button class="btn btn-sm btn-line" id="ack-all" type="button" hidden>Tandai semua dibaca</button></header>
+      <div class="in" id="alerts" tabindex="0" role="group" aria-label="Daftar peristiwa"></div>
+    </section>
+  </div>
+</div>
+
+<div class="modal fade" id="host-modal" tabindex="-1" aria-labelledby="host-modal-title" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" id="host-form" novalidate>
+      <div class="modal-header">
+        <h2 class="modal-title" id="host-modal-title">Tambah host</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body">
+        <div id="form-error" class="alert alert-danger" role="alert" hidden></div>
+        <label class="form-label" for="f-name">Nama perangkat</label>
+        <input class="form-control mb-3" id="f-name" name="name" maxlength="80" required>
+        <label class="form-label" for="f-address">Alamat IP atau hostname</label>
+        <input class="form-control mb-3" id="f-address" name="address" placeholder="192.168.1.1" required>
+        <label class="form-label" for="f-description">Deskripsi</label>
+        <input class="form-control mb-3" id="f-description" name="description" maxlength="300">
+        <div class="row g-3 mb-3">
+          <div class="col-7">
+            <label class="form-label" for="f-method">Metode probe</label>
+            <select class="form-select" id="f-method" name="method">
+              <option value="icmp">Ping (ICMP)</option>
+              <option value="tcp">Koneksi TCP</option>
+            </select>
+          </div>
+          <div class="col-5" id="port-field" hidden>
+            <label class="form-label" for="f-port">Port</label>
+            <input class="form-control" id="f-port" name="port" type="number" min="1" max="65535" value="443">
+          </div>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <label class="form-label" for="f-interval">Interval (detik)</label>
+            <input class="form-control" id="f-interval" name="interval_seconds" type="number" min="10" max="86400" value="60" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="f-threshold">Ambang latency (ms)</label>
+            <input class="form-control" id="f-threshold" name="latency_threshold_ms" type="number" min="1" max="60000" placeholder="Tanpa ambang">
+          </div>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="f-enabled" name="enabled" checked>
+          <label class="form-check-label" for="f-enabled">Pantau secara berkala</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-line me-auto" id="delete-host" hidden>Hapus host</button>
+        <button type="submit" class="btn btn-primary">Simpan host</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

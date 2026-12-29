@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "base.html" import icon %}
+{% block title %}{{ session.filename }}, Network Packet Analyzer{% endblock %}
+{% block page_class %} bench{% endblock %}
+{% block content %}
+<div id="session" data-id="{{ session.id }}">
+  <header class="head">
+    <div><h1 class="text-break">{{ session.filename }}</h1><p class="num" id="summary"></p></div>
+    <div class="actions" id="exports" hidden>
+      <span class="muted small">Ekspor sesuai filter:</span>
+      <a class="btn btn-sm btn-line" id="export-csv">{{ icon("download") }}CSV</a>
+      <a class="btn btn-sm btn-line" id="export-json">{{ icon("download") }}JSON</a>
+    </div>
+  </header>
+  <div id="pending" class="box pad" role="status" hidden></div>
+  <div id="results" hidden>
+    <div id="indicators"></div>
+    <section class="box timeline">
+      <header><h2>Paket per <span id="bucket"></span></h2><ul class="legend" id="legend"></ul></header>
+      <div class="in"><div class="chart-box"><canvas id="timeline" role="img" aria-label="Jumlah paket per rentang waktu, dikelompokkan menurut jenis protokol"></canvas></div></div>
+    </section>
+    <div class="work" id="work">
+      <details class="box facets" id="facets">
+        <summary>Saring menurut protokol, alamat, atau port</summary>
+        <section><h2>Protokol</h2><div id="protocols"></div></section>
+        <section><h2>Alamat tersibuk</h2><div id="ips"></div></section>
+        <section><h2>Port layanan</h2><div id="ports"></div></section>
+      </details>
+      <section class="box list" id="packets" aria-label="Daftar paket">
+        <form id="filters">
+          <div class="line">
+            <label for="q-protocol" class="visually-hidden">Protokol</label><select class="form-select form-select-sm" id="q-protocol" name="protocol"><option value="">Semua protokol</option></select>
+            <label for="q-ip" class="visually-hidden">Alamat IP, sumber atau tujuan</label><input class="form-control form-control-sm" id="q-ip" name="ip" placeholder="Alamat IP">
+            <label for="q-port" class="visually-hidden">Port</label><input class="form-control form-control-sm narrow" id="q-port" name="port" inputmode="numeric" placeholder="Port">
+            <button class="btn btn-sm btn-primary" type="submit">Terapkan</button>
+            <button class="btn btn-sm btn-line" type="button" id="more" aria-expanded="false" aria-controls="advanced">{{ icon("sliders-horizontal") }}Lainnya</button>
+          </div>
+          <div class="line" id="advanced" hidden>
+            <div><label for="q-src">IP sumber</label><input class="form-control form-control-sm" id="q-src" name="src_ip"></div>
+            <div><label for="q-dst">IP tujuan</label><input class="form-control form-control-sm" id="q-dst" name="dst_ip"></div>
+            <div><label for="q-from">Dari detik</label><input class="form-control form-control-sm narrow" id="q-from" name="time_from" inputmode="decimal"></div>
+            <div><label for="q-to">Sampai detik</label><input class="form-control form-control-sm narrow" id="q-to" name="time_to" inputmode="decimal"></div>
+          </div>
+          <div class="active"><div class="chips" id="chips"></div><span class="muted num" id="count" aria-live="polite"></span></div>
+        </form>
+        <div class="scroll" id="scroll" tabindex="0" role="region" aria-label="Tabel paket"><table class="table packets num"><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table></div>
+        <nav class="pager" aria-label="Halaman paket">
+          <button class="btn btn-sm btn-line" id="prev" type="button">Sebelumnya</button>
+          <span id="page" class="num"></span>
+          <button class="btn btn-sm btn-line" id="next" type="button">Berikutnya</button>
+        </nav>
+      </section>
+      <aside class="box detail" id="detail" aria-labelledby="detail-title" hidden>
+        <header><h2 id="detail-title"></h2><button type="button" class="ghost" id="close" aria-label="Tutup detail paket">{{ icon("x") }}</button></header>
+        <div class="in" id="detail-body" tabindex="0" role="region" aria-labelledby="detail-title"></div>
+      </aside>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/session.js') }}"></script>
+{% endblock %}

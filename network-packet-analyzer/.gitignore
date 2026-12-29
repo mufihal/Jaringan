@@ -1,0 +1,29 @@
+# Rahasia dan konfigurasi lokal
+.env
+*.pem
+*.key
+
+# Database dan data lokal
+instance/
+*.db
+*.db-*
+*.sqlite3
+*.log
+
+# Capture jaringan bisa memuat data pribadi; hanya sampel sintetis yang boleh masuk
+*.pcap
+*.pcapng
+*.cap
+!sample_data/*.pcap
+!sample_data/*.pcapng
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editor
+.vscode/
+.idea/

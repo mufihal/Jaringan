@@ -1,0 +1,31 @@
+body { font: 15px/1.55 Inter, "Segoe UI", system-ui, sans-serif; color: #18191b; background: #fff; max-width: 54rem; margin: 2.5rem auto; padding: 0 1.25rem; }
+h1 { font-size: 1.8rem; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 .5rem; }
+h2 { font-size: 1.2rem; margin: 2.2rem 0 .7rem; break-after: avoid; }
+h3 { font-size: 1.02rem; margin: 0; }
+.lead { font-size: 1.1rem; }
+.muted { color: #5b5b61; }
+.facts { display: flex; flex-wrap: wrap; gap: 1rem 2.2rem; background: #18191b; color: #fff; border-radius: 14px; padding: 1.2rem 1.5rem; print-color-adjust: exact; }
+.facts div { display: flex; flex-direction: column-reverse; }
+.facts dt { color: #b9b9c0; }
+.facts dd { margin: 0; font-size: 1.6rem; font-weight: 600; }
+.record { display: grid; grid-template-columns: 9rem 1fr; gap: .3rem 1rem; margin: .6rem 0 0; }
+.record dt { color: #5b5b61; }
+.record dd { margin: 0; overflow-wrap: anywhere; }
+.hop { display: block; }
+.finding { border: 1px solid #c9c9ce; border-radius: 14px; padding: 1.1rem 1.35rem; margin-bottom: .9rem; break-inside: avoid; }
+.finding header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem .75rem; }
+.priority { border: 1.5px solid #9a9aa1; border-radius: 99px; padding: .15rem .8rem; font-size: .86rem; print-color-adjust: exact; }
+.priority.medium { border-color: #985a00; color: #985a00; }
+.priority.high { background: #c4262e; border-color: #c4262e; color: #fff; }
+.tags { margin: .15rem 0 0; }
+.tags span { margin-left: .7rem; }
+a { color: inherit; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .8rem .5rem 0; border-bottom: 1px solid #e2e2e5; }
+.state { white-space: nowrap; }
+.evidence { overflow-wrap: anywhere; }
+.example { margin: .6rem 0 0; }
+.example figcaption { font-size: .86rem; color: #5b5b61; }
+.example pre { margin: .2rem 0 0; padding: .6rem .8rem; background: #f2f3f4; border-radius: 8px; font: .84rem/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; print-color-adjust: exact; }
+@media print { body { margin: 0; max-width: none; font-size: 10.5pt; } }
+@media (max-width: 36rem) { .record { grid-template-columns: 1fr; gap: 0; } .record dd { margin-bottom: .5rem; } }

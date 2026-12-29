@@ -1,0 +1,44 @@
+{% macro headline(scan) -%}
+{% if scan.problems %}{{ scan.problems|length }} temuan perlu ditindaklanjuti{% else %}Tidak ada temuan yang perlu ditindaklanjuti{% endif %}
+{%- endmacro %}
+{% macro counts(scan) %}
+<dl class="facts num">
+  {% for key in ["high", "medium", "low"] %}<div><dt>{{ severity_labels[key] }}</dt><dd>{{ scan.problems|selectattr("severity", "equalto", key)|list|length }}</dd></div>{% endfor %}
+  {% for key in ["pass", "not_applicable", "could_not_verify"] %}<div><dt>{{ status_labels[key][1] }}</dt><dd>{{ scan.others|selectattr("status", "equalto", key)|list|length }}</dd></div>{% endfor %}
+</dl>
+{% endmacro %}
+{% macro facts(scan) %}
+<dl class="record">
+  <dt>Target</dt><dd>{{ scan.url }}</dd>
+  <dt>Izin dari</dt><dd>{{ scan.authorized_by }}</dd>
+  <dt>Waktu</dt><dd>{{ scan.started_at|utc }}</dd>
+  <dt>Versi</dt><dd>Alat {{ scan.tool_version }}, aturan {{ scan.rules_version }}{% if scan.lab_mode %}, mode lab{% endif %}</dd>
+  <dt>Jalur</dt><dd>{% for hop in scan.context.hops %}<span class="hop">{{ hop.url }} (status {{ hop.status }})</span>{% endfor %}{% if scan.context.stopped %}<span class="hop">{{ scan.context.stopped }}</span>{% endif %}</dd>
+  {% with tls = scan.context.tls %}{% if tls %}
+  <dt>Protokol TLS</dt><dd>{{ tls.protocol }}</dd>
+  {% if tls.subject %}
+  <dt>Subjek sertifikat</dt><dd>{{ tls.subject }}</dd>
+  <dt>Penerbit</dt><dd>{{ tls.issuer }}</dd>
+  <dt>Berlaku untuk</dt><dd>{{ tls.hosts|join(", ") or "-" }}</dd>
+  <dt>Masa berlaku</dt><dd>{{ tls.not_before[:10] }} sampai {{ tls.not_after[:10] }}</dd>
+  {% endif %}{% endif %}{% endwith %}
+</dl>
+{% endmacro %}
+{% macro problem(f, copy=False) %}
+<article class="finding {{ f.severity }}" id="{{ f.rule_id }}">
+  <header><h3>{{ f.title }}</h3><span class="priority {{ f.severity }}">Prioritas {{ severity_labels[f.severity]|lower }}</span></header>
+  <p class="tags">{{ status_labels[f.status][1] }} <span class="muted">{{ f.rule_id }}</span></p>
+  <dl class="record">
+    <dt>Bukti</dt><dd>{{ f.evidence }}</dd>
+    <dt>Dampak</dt><dd>{{ f.impact }}</dd>
+    <dt>Rekomendasi</dt><dd>{{ f.recommendation }} <a href="{{ f.reference_url }}" rel="noreferrer noopener">Baca panduannya</a>
+    {% if examples[f.rule_id] %}<figure class="example"><figcaption>{{ examples[f.rule_id][0] }}{% if copy %}<button class="btn btn-sm btn-line" type="button" data-copy aria-label="Salin contoh untuk {{ f.title }}">Salin</button>{% endif %}</figcaption><pre{% if copy %} tabindex="0"{% endif %}><code>{{ examples[f.rule_id][1] }}</code></pre></figure>{% endif %}</dd>
+  </dl>
+</article>
+{% endmacro %}
+{% macro others(scan) %}
+<table class="table">
+  <thead><tr><th>Pemeriksaan</th><th>Hasil</th><th>Bukti</th></tr></thead>
+  <tbody>{% for f in scan.others %}<tr><td>{{ f.title }}</td><td><span class="state {{ status_labels[f.status][0] }}">{{ status_labels[f.status][1] }}</span></td><td class="evidence">{{ f.evidence }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endmacro %}

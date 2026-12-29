@@ -1,0 +1,31 @@
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#{{ name }}"></use></svg>{% endmacro -%}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Network Packet Analyzer{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Langsung ke isi</a>
+<header class="bar">
+  <a class="brand" href="{{ url_for('pages.index') }}"><img src="{{ url_for('static', filename='favicon.svg') }}" alt=""><span class="long">Packet Analyzer</span><span class="visually-hidden">Halaman utama</span></a>
+  <nav aria-label="Utama"><a href="{{ url_for('pages.index') }}"{% if request.endpoint == "pages.index" %} aria-current="page"{% endif %}>Sesi</a>{% block nav %}{% endblock %}</nav>
+  <div class="end">
+    <span class="long">Payload tidak disimpan</span>
+    <button class="ghost" type="button" data-theme-toggle title="Ganti tema terang atau gelap" aria-label="Ganti tema terang atau gelap">{{ icon("contrast") }}</button>
+  </div>
+</header>
+<main class="page{% block page_class %}{% endblock %}" id="main" tabindex="-1">
+  <div id="notice" aria-live="polite"></div>
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

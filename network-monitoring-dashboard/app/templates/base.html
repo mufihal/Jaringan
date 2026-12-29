@@ -1,0 +1,38 @@
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#{{ name }}"></use></svg>{% endmacro -%}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Network Monitoring Dashboard{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Langsung ke isi</a>
+<header class="bar">
+  <a class="brand" href="{{ url_for('pages.dashboard') }}"><img src="{{ url_for('static', filename='favicon.svg') }}" alt=""><span class="long">Network Monitoring</span><span class="visually-hidden">Dashboard</span></a>
+  <nav aria-label="Utama">
+    <a href="{{ url_for('pages.dashboard') }}"{% if request.endpoint == "pages.dashboard" %} aria-current="page"{% endif %}>Host</a>
+    <a href="{{ url_for('pages.dashboard') }}#events">Peristiwa</a>
+  </nav>
+  <div class="end">
+    {% if demo %}<span class="long">Mode demo, semua data simulasi</span>{% endif %}
+    <button class="ghost" type="button" data-theme-toggle title="Ganti tema terang atau gelap" aria-label="Ganti tema terang atau gelap">{{ icon("contrast") }}</button>
+  </div>
+</header>
+<main class="page" id="main" tabindex="-1">
+  <div id="notice" aria-live="polite"></div>
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/events.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

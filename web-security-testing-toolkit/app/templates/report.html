@@ -1,0 +1,22 @@
+{% import "_summary.html" as part with context -%}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laporan keamanan {{ scan.url }}</title>
+  <style>{{ style }}</style>
+</head>
+<body>
+  <h1>Laporan konfigurasi keamanan web</h1>
+  <p class="lead">{{ part.headline(scan) }}.</p>
+  {{ part.counts(scan) }}
+  <h2>Identitas pemeriksaan</h2>
+  {{ part.facts(scan) }}
+  {% if scan.problems %}<h2>Temuan</h2>{% for f in scan.problems %}{{ part.problem(f) }}{% endfor %}{% endif %}
+  <h2>Pemeriksaan lain</h2>
+  {{ part.others(scan) }}
+  <h2>Batasan</h2>
+  <p>Laporan ini hanya menilai konfigurasi yang terlihat dari satu halaman pada saat pemeriksaan. Halaman lain, logika aplikasi, dan kerentanan seperti injeksi tidak diuji. Hasil tanpa temuan tidak berarti situs bebas kerentanan.</p>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "base.html" import icon %}
+{% import "_summary.html" as part with context %}
+{% block title %}{{ scan.url }}, Web Security Testing Toolkit{% endblock %}
+{% block content %}
+{% if scan.status == "running" %}
+<div class="box pad" data-running="{{ scan.id }}" role="status"><h1 class="text-break">Memeriksa {{ scan.url }}</h1><p class="m-0 mt-2">Biasanya selesai dalam beberapa detik. Halaman ini diperbarui otomatis.</p></div>
+{% elif scan.status == "failed" %}
+<div class="box pad">
+  <h1>Pemeriksaan tidak selesai</h1>
+  <p class="mt-3">{{ scan.message }}</p>
+  <p>Target: <span class="text-break">{{ scan.url }}</span></p>
+  <a class="btn btn-primary" href="{{ url_for('pages.index', url=scan.url, izin=scan.authorized_by) }}">Periksa lagi</a>
+</div>
+{% else %}
+<header class="head">
+  <div><a class="back" href="{{ url_for('pages.index') }}">{{ icon("arrow-left") }}Semua pemeriksaan</a><h1>{{ part.headline(scan) }}</h1><p class="text-break">{{ scan.url }}, diperiksa <time class="num" datetime="{{ scan.started_at }}">{{ scan.started_at|utc }}</time></p></div>
+  <div class="actions">
+    <a class="btn btn-line" href="{{ url_for('pages.index', url=scan.url, izin=scan.authorized_by) }}">{{ icon("refresh-cw") }}Periksa lagi</a>
+    <a class="btn btn-line" href="{{ url_for('pages.report', scan_id=scan.id, download=1) }}">{{ icon("download") }}Unduh HTML</a>
+    <a class="btn btn-primary" href="{{ url_for('pages.report', scan_id=scan.id) }}">{{ icon("file-text") }}Buka laporan</a>
+  </div>
+</header>
+{% set marks = {"pass": "circle-check", "not_present": "circle-x", "misconfigured": "triangle-alert", "not_applicable": "circle-minus", "could_not_verify": "circle-question-mark"} %}
+<section class="panel map" aria-label="Peta dua belas pemeriksaan">
+  {% for name, items in grouped(scan.findings).items() %}
+  <div>
+    <h2>{{ name }} <span class="muted num">{{ items|selectattr("status", "equalto", "pass")|list|length }} dari {{ items|rejectattr("status", "in", ["not_applicable", "could_not_verify"])|list|length }} lolos</span></h2>
+    <ul>{% for f in items %}{% set bad = f.status in ("not_present", "misconfigured") %}
+      <li class="{{ 'high' if bad and f.severity == 'high' else 'bad' if bad else 'pass' if f.status == 'pass' else 'na' }}">{{ icon(marks[f.status]) }}{% if bad %}<a href="#{{ f.rule_id }}">{{ f.title }}</a>{% else %}<span>{{ f.title }}</span>{% endif %}<span class="result">{{ status_labels[f.status][1] }}</span></li>{% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</section>
+<div class="result-layout">
+  <div>
+    {% if scan.problems %}
+    <section aria-labelledby="fix-title">
+      <div class="fix-head"><h2 id="fix-title">Yang perlu diperbaiki</h2><p class="muted num">{% for key in ["high", "medium", "low"] %}{% set n = scan.problems|selectattr("severity", "equalto", key)|list|length %}{% if n %}<span>{{ n }} prioritas {{ severity_labels[key]|lower }}</span>{% endif %}{% endfor %}</p></div>
+      <div class="box findings">{% for f in scan.problems %}{{ part.problem(f, copy=True) }}{% endfor %}</div>
+    </section>
+    {% endif %}
+    <section class="box"><header><h2>Pemeriksaan lain</h2></header><div class="table-responsive" tabindex="0" role="region" aria-label="Pemeriksaan lain">{{ part.others(scan) }}</div></section>
+  </div>
+  <aside class="box notes"><header><h2>Catatan pemeriksaan</h2></header><div class="in">{{ part.facts(scan) }}</div></aside>
+</div>
+{% endif %}
+{% endblock %}

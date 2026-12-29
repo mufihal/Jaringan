@@ -1,0 +1,59 @@
+.page { max-width: 1240px; }
+.start { display: grid; grid-template-columns: 1.7fr 1fr; gap: 2.25rem; margin-bottom: 1.75rem; }
+.submit { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; }
+.side { padding-top: 1.25rem; }
+.side p { margin: .5rem 0 1rem; max-width: 46ch; }
+.lab { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
+.scope { margin: .9rem 0 1.25rem; }
+.scope dt { font-weight: 600; }
+.scope dd { margin: 0 0 .6rem; color: var(--ink-2); }
+.site { font-weight: 600; text-decoration: none; display: inline-block; min-height: 24px; }
+.site:hover { text-decoration: underline; }
+
+/* Peta hasil: dua belas pemeriksaan dalam satu pandangan. Yang bermasalah menautkan ke perbaikannya. */
+.map { display: grid; grid-template-columns: 1.1fr 1.15fr 1fr; gap: 0; padding: 1.15rem 0; margin-bottom: 1.75rem; }
+.map > div { padding: 0 1.4rem; }
+.map > div + div { border-left: 1px solid var(--panel-2); }
+.map h2 { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; margin-bottom: .6rem; }
+.map h2 .muted { font-size: .84rem; font-weight: 400; }
+.map ul { list-style: none; margin: 0; padding: 0; }
+.map li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; align-items: center; min-height: 30px; font-size: .9rem; }
+.map .result { font-size: .82rem; color: var(--ink-2); text-align: right; }
+.map .pass .icon { color: var(--ok); }
+.map .high .icon, .map .high .result { color: var(--bad); }
+.map .bad .icon, .map .bad .result { color: var(--warn); }
+.map .high a, .map .bad a { font-weight: 600; padding: 2px 0; }
+.map .na { color: var(--ink-2); }
+
+.result-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1.5rem; align-items: start; }
+.notes { position: sticky; top: calc(var(--bar-height) + 1rem); }
+.notes .record { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; font-size: .89rem; }
+.notes .record dd { margin-bottom: .55rem; }
+.fix-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; margin-bottom: .6rem; }
+.fix-head p { margin: 0; display: flex; flex-wrap: wrap; gap: 0 1rem; font-size: .88rem; }
+.findings { margin-bottom: 1.5rem; }
+.finding { padding: 1.25rem 1.35rem 1.35rem; scroll-margin-top: calc(var(--bar-height) + .5rem); }
+.finding + .finding { border-top: 1px solid var(--line); }
+.finding:target { box-shadow: inset 4px 0 0 var(--ink); }
+.finding header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .3rem .75rem; }
+.finding h3 { font-size: 1.0625rem; }
+.priority { border-radius: 99px; padding: .16rem .75rem; font-size: .82rem; font-weight: 500; border: 1px solid var(--line-strong); }
+.priority.high { background: #c4262e; border-color: #c4262e; color: #fff; }
+.priority.medium { border-color: var(--warn); color: var(--warn); }
+.tags { margin: .05rem 0 0; font-size: .88rem; }
+.tags span { margin-left: .6rem; }
+.record { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: .4rem .9rem; margin: .75rem 0 0; }
+.record dt { font-weight: 400; color: var(--ink-2); }
+.record dd { margin: 0; overflow-wrap: anywhere; max-width: 72ch; }
+.hop { display: block; }
+.example { margin: .7rem 0 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.example figcaption { display: flex; justify-content: space-between; align-items: center; min-height: 38px; padding: .25rem .5rem .25rem .85rem; font-size: .84rem; color: var(--ink-2); border-bottom: 1px solid var(--line); }
+.example pre { margin: 0; padding: .7rem .85rem; background: var(--bg); font-family: var(--mono); font-size: .84rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.example code { font: inherit; color: inherit; }
+.evidence { overflow-wrap: anywhere; min-width: 15rem; }
+@media (max-width: 1099px) { .result-layout { grid-template-columns: minmax(0, 1fr); } .notes { position: static; } }
+@media (max-width: 899px) {
+  .start { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .map { grid-template-columns: minmax(0, 1fr); } .map > div + div { border-left: 0; border-top: 1px solid var(--panel-2); margin-top: .9rem; padding-top: .9rem; }
+}
+@media (max-width: 767px) { .record { grid-template-columns: minmax(0, 1fr); gap: 0; } .record dd { margin-bottom: .5rem; } .history .optional { display: none; } .head .actions .btn { flex: 1 1 auto; } }

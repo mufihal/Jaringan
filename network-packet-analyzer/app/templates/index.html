@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "base.html" import icon %}
+{% block content %}
+<header class="head"><div><h1>Analisis file capture</h1><p>Lihat protokol, alamat, dan pola waktunya tanpa membuka Wireshark.</p></div></header>
+<div class="start">
+  <form id="upload" class="drop">
+    <label for="file">{{ icon("upload") }}<strong>Seret file capture ke sini, atau pilih dari komputer</strong><span class="muted">.pcap, .pcapng, atau .cap, maksimal {{ max_mb }} MB</span></label>
+    <div class="pick"><input class="form-control" type="file" id="file" name="file" accept=".pcap,.pcapng,.cap"><button class="btn btn-primary" type="submit">Analisis file</button></div>
+  </form>
+  <section class="box pad sample">
+    <h2>Belum punya file capture?</h2>
+    <p class="muted">File contoh berisi DNS, HTTP, TLS, ping, dan satu pola port scan. Semuanya buatan, bukan trafik nyata.</p>
+    <button class="btn btn-line" type="button" id="sample">{{ icon("flask-conical") }}Coba file contoh</button>
+  </section>
+</div>
+<section class="box" aria-labelledby="sessions-title">
+  <header><h2 id="sessions-title">Sesi analisis</h2><span class="muted small">File mentah dihapus setelah dibaca</span></header>
+  <div id="sessions"></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/index.js') }}"></script>{% endblock %}

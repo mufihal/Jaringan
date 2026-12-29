@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "base.html" import icon %}
+{% block title %}{{ host.name }}, Network Monitoring Dashboard{% endblock %}
+{% block content %}
+<div class="detail" id="host" data-id="{{ host.id }}" data-threshold="{{ host.latency_threshold_ms or '' }}" data-enabled="{{ host.enabled }}">
+  <nav class="switcher" aria-label="Pindah host">
+    <h2>Semua host</h2>
+    {% for item in hosts %}<a href="{{ url_for('pages.host_detail', host_id=item.id) }}"{% if host.id == item.id %} aria-current="page"{% endif %}><span class="dot {{ {'offline': 'crit', 'unknown': 'none'}.get(item.status, '') }}" title="{{ {'online': 'Online', 'offline': 'Offline'}.get(item.status, 'Tidak diketahui') }}"></span><span>{{ item.name }}</span></a>{% endfor %}
+  </nav>
+  <div>
+    <header class="head">
+      <div>
+        <a class="back" href="{{ url_for('pages.dashboard') }}">{{ icon("arrow-left") }}Semua host</a>
+        <h1>{{ host.name }}</h1>
+        <p><span id="now"></span>{{ host.address }}{% if host.port %}, port TCP {{ host.port }}{% else %}, ping ICMP{% endif %}{% if host.description %}. {{ host.description }}{% endif %}</p>
+      </div>
+      <div class="actions">
+        <div class="segmented" role="group" aria-label="Rentang waktu">
+          {% for value, label in [("1h", "1 jam"), ("6h", "6 jam"), ("24h", "24 jam"), ("7d", "7 hari")] %}
+          <button type="button" data-range="{{ value }}" aria-pressed="{{ 'true' if value == '24h' else 'false' }}">{{ label }}</button>
+          {% endfor %}
+        </div>
+        <button class="btn btn-primary" id="check" type="button">{{ icon("refresh-cw") }}Periksa sekarang</button>
+      </div>
+    </header>
+    <dl class="box stats num" id="stats"></dl>
+    <section class="box">
+      <header><h2>Latency</h2><span class="muted small">rata-rata per titik, ms</span></header>
+      <div class="in"><div class="chart-box latency"><canvas id="latency" role="img" aria-label="Grafik latency; angkanya ada di tabel di bawah"></canvas></div></div>
+      <header><h2>Packet loss</h2><span class="muted small">%, sumbu waktu sama dengan latency</span></header>
+      <div class="in"><div class="chart-box loss"><canvas id="loss" role="img" aria-label="Grafik packet loss; angkanya ada di tabel di bawah"></canvas></div></div>
+    </section>
+    <section class="box"><header><h2>Peristiwa host ini</h2></header><div class="in" id="alerts"></div></section>
+    <details class="box">
+      <summary>Lihat angka dalam tabel</summary>
+      <div class="table-responsive table-scroll" tabindex="0" role="region" aria-label="Tabel riwayat"><table class="table num"><thead><tr><th>Waktu</th><th class="text-end">Latency (ms)</th><th class="text-end">Packet loss (%)</th><th class="text-end">Uptime (%)</th><th class="text-end">Pemeriksaan</th></tr></thead><tbody id="points"></tbody></table></div>
+    </details>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/host.js') }}"></script>{% endblock %}
